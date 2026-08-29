@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Traffic Prediction - DDoS Detection System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="cyber-card">
+            <h2 class="mb-3 text-primary"><i class="bi bi-shield-radar me-2"></i>Network Threat Predictor</h2>
+            <p class="text-secondary mb-4">
+                Execute real-time packet-flow inspection. You can either manually input network flow attributes or upload a bulk dataset CSV file generated from netflow extraction tools.
+            </p>
+
+            {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show p-3 mb-4" role="alert" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); color: var(--danger);">
+                <i class="bi bi-exclamation-octagon-fill me-2"></i><strong>Analysis Failure:</strong> {{ error }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+
+            <ul class="nav nav-tabs cyber-tabs mb-4" id="predictMethodTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="manual-tab" data-bs-toggle="tab" data-bs-target="#manual-pane" type="button" role="tab">
+                        <i class="bi bi-keyboard me-2"></i>Manual Feature Entry
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="batch-tab" data-bs-toggle="tab" data-bs-target="#batch-pane" type="button" role="tab">
+                        <i class="bi bi-file-earmark-arrow-up me-2"></i>Batch CSV Upload
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="predictMethodTabsContent">
+                <!-- Tab 1: Manual Feature Entry -->
+                <div class="tab-pane fade show active" id="manual-pane" role="tabpanel">
+                    <form action="{{ url_for('predict') }}" method="POST">
+                        <input type="hidden" name="prediction_type" value="manual">
+                        
+                        <div class="row g-4">
+                            <!-- Column 1 -->
+                            <div class="col-md-6 col-lg-4">
+                                <label for="Destination_Port" class="form-label">Destination Port</label>
+                                <input type="number" class="form-control cyber-input" id="Destination_Port" name="Destination_Port" value="80" required min="0" max="65535">
+                                <div class="form-text text-muted">e.g. 80 (HTTP), 443 (HTTPS), 389 (LDAP)</div>
+                            </div>
+                            
+                            <div class="col-md-6 col-lg-4">
+                                <label for="Flow_Duration" class="form-label">Flow Duration (µs)</label>
+                                <input type="number" class="form-control cyber-input" id="Flow_Duration" name="Flow_Duration" value="2500" required min="1">
+                                <div class="form-text text-muted">Total transaction time in microseconds</div>
+                            </div>
+                            
+                            <div class="col-md-6 col-lg-4">
+                                <label for="Total_Fwd_Packets" class="form-label">Total Fwd Packets</label>
+                                <input type="number" class="form-control cyber-input" id="Total_Fwd_Packets" name="Total_Fwd_Packets" value="5" required min="1">
+                                <div class="form-text text-muted">Total packets sent forward</div>
+                            </div>
+                            
+                            <!-- Column 2 -->
+                            <div class="col-md-6 col-lg-4">
+                                <label for="Total_Backward_Packets" class="form-label">Total Backward Packets</label>
+                                <input type="number" class="form-control cyber-input" id="Total_Backward_Packets" name="Total_Backward_Packets" value="4" required min="0">
+                                <div class="form-text text-muted">Total packets received backward</div>
+                            </div>
+                            
+                            <div class="col-md-6 col-lg-4">
+                                <label for="Fwd_Packet_Length_Max" class="form-label">Fwd Packet Length Max</label>
+                                <input type="number" class="form-control cyber-input" id="Fwd_Packet_Length_Max" name="Fwd_Packet_Length_Max" value="128" required min="0">
+                                <div class="form-text text-muted">Maximum forward packet size (bytes)</div>
+                            </div>
+                            
+                            <div class="col-md-6 col-lg-4">
+                                <label for="Fwd_Packet_Length_Mean" class="form-label">Fwd Packet Length Mean</label>
+                                <input type="number" step="any" class="form-control cyber-input" id="Fwd_Packet_Length_Mean" name="Fwd_Packet_Length_Mean" value="64.0" required min="0">
+                                <div class="form-text text-muted">Average forward packet size (bytes)</div>
+                            </div>
+                            
+                            <!-- Column 3 -->
+                            <div class="col-md-6 col-lg-4">
+                                <label for="Bwd_Packet_Length_Max" class="form-label">Bwd Packet Length Max</label>
+                                <input type="number" class="form-control cyber-input" id="Bwd_Packet_Length_Max" name="Bwd_Packet_Length_Max" value="128" required min="0">
+                                <div class="form-text text-muted">Maximum backward packet size (bytes)</div>
+                            </div>
+                            
+                            <div class="col-md-6 col-lg-4">
+                                <label for="Bwd_Packet_Length_Mean" class="form-label">Bwd Packet Length Mean</label>
+                                <input type="number" step="any" class="form-control cyber-input" id="Bwd_Packet_Length_Mean" name="Bwd_Packet_Length_Mean" value="64.0" required min="0">
+                                <div class="form-text text-muted">Average backward packet size (bytes)</div>
+                            </div>
+                            
+                            <div class="col-md-6 col-lg-4">
+                                <label for="Flow_Bytes_s" class="form-label">Flow Bytes/s</label>
+                                <input type="number" step="any" class="form-control cyber-input" id="Flow_Bytes_s" name="Flow_Bytes_s" value="512000.0" required min="0">
+                                <div class="form-text text-muted">Traffic throughput in bytes per second</div>
+                            </div>
+                            
+                            <!-- Column 4 -->
+                            <div class="col-md-6 col-lg-4">
+                                <label for="Flow_Packets_s" class="form-label">Flow Packets/s</label>
+                                <input type="number" step="any" class="form-control cyber-input" id="Flow_Packets_s" name="Flow_Packets_s" value="3600.0" required min="0">
+                                <div class="form-text text-muted">Throughput in packets per second</div>
+                            </div>
+                            
+                            <div class="col-md-6 col-lg-4">
+                                <label for="SYN_Flag_Count" class="form-label">SYN Flag Count</label>
+                                <select class="form-select cyber-input" id="SYN_Flag_Count" name="SYN_Flag_Count">
+                                    <option value="0" selected>0 (Inactive)</option>
+                                    <option value="1">1 (Active)</option>
+                                </select>
+                                <div class="form-text text-muted">Connection setup indicator flag</div>
+                            </div>
+                            
+                            <div class="col-md-6 col-lg-4">
+                                <label for="ACK_Flag_Count" class="form-label">ACK Flag Count</label>
+                                <select class="form-select cyber-input" id="ACK_Flag_Count" name="ACK_Flag_Count">
+                                    <option value="0">0 (Inactive)</option>
+                                    <option value="1" selected>1 (Active)</option>
+                                </select>
+                                <div class="form-text text-muted">Acknowledgment indicator flag</div>
+                            </div>
+                        </div>
+
+                        <div class="text-end mt-4">
+                            <button type="submit" class="btn btn-cyber"><i class="bi bi-shield-check"></i> Analyze Traffic Flow</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tab 2: Batch CSV Upload -->
+                <div class="tab-pane fade" id="batch-pane" role="tabpanel">
+                    <form action="{{ url_for('predict') }}" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="prediction_type" value="batch">
+                        
+                        <div class="cyber-upload-area mb-4" onclick="document.getElementById('csv_file').click()">
+                            <i class="bi bi-cloud-arrow-up text-primary" style="font-size: 3rem;"></i>
+                            <h5 class="mt-3 fw-bold">Select CSV Flow File to Analyze</h5>
+                            <p class="text-secondary mb-0">Drag and drop or click here to browse files on your computer.</p>
+                            <input type="file" id="csv_file" name="csv_file" class="d-none" accept=".csv" required onchange="updateFileName(this)">
+                            <div id="file-name-display" class="mt-3 text-warning fw-semibold"></div>
+                        </div>
+
+                        <div class="cyber-card p-3 mb-4" style="background: rgba(0, 0, 0, 0.2); border-color: rgba(255, 255, 255, 0.05);">
+                            <h6 class="text-primary mb-2"><i class="bi bi-info-circle-fill me-2"></i>CSV File Requirements</h6>
+                            <p class="text-secondary small mb-2">
+                                For successful classification, your uploaded CSV should ideally contain columns matching standard CICDDoS2019/CICIDS2017 features.
+                            </p>
+                            <span class="text-secondary small">The engine will map variations and look for these 12 features:</span>
+                            <div class="mt-2 text-info" style="font-size: 0.8rem; font-family: monospace;">
+                                {% for feat in features_list %}
+                                <span class="badge bg-dark border border-secondary text-info me-1 mb-1">{{ feat }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-cyber"><i class="bi bi-lightning-charge-fill"></i> Upload and Analyze</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function updateFileName(input) {
+        const display = document.getElementById('file-name-display');
+        if (input.files && input.files.length > 0) {
+            display.innerHTML = `<i class="bi bi-filetype-csv me-1"></i> Selected File: <strong>${input.files[0].name}</strong> (${(input.files[0].size / 1024).toFixed(1)} KB)`;
+        } else {
+            display.innerHTML = '';
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,411 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+
+:root {
+    --bg-darker: #0b0f19;
+    --bg-dark: #111827;
+    --bg-card: rgba(31, 41, 55, 0.65);
+    --bg-glass: rgba(17, 24, 39, 0.6);
+    --border-glass: rgba(255, 255, 255, 0.08);
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    
+    --primary: #8b5cf6; /* Cyber Purple */
+    --primary-glow: rgba(139, 92, 246, 0.4);
+    --secondary: #3b82f6; /* Cyber Blue */
+    --secondary-glow: rgba(59, 130, 246, 0.4);
+    --accent: #d946ef; /* Neon Pink */
+    
+    --success: #10b981; /* Threat Safe */
+    --success-glow: rgba(16, 185, 129, 0.3);
+    --warning: #f59e0b; /* Threat Alert */
+    --danger: #ef4444; /* Attack Detected */
+    --danger-glow: rgba(239, 68, 68, 0.4);
+}
+
+body {
+    background-color: var(--bg-darker);
+    color: var(--text-primary);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
+        linear-gradient(rgba(255, 255, 255, 0.003) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.003) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+code, pre, .mono {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* Glassmorphic Cards */
+.cyber-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.cyber-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.cyber-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(139, 92, 246, 0.25);
+    box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.8), 0 0 15px 0 rgba(139, 92, 246, 0.1);
+}
+
+.cyber-card:hover::before {
+    opacity: 1;
+}
+
+/* Glassmorphic Navbar */
+.cyber-nav {
+    background: var(--bg-glass) !important;
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-glass);
+    padding: 15px 0;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+}
+
+.navbar-brand {
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    background: linear-gradient(45deg, #a855f7, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-link {
+    color: var(--text-secondary) !important;
+    font-weight: 500;
+    padding: 8px 16px !important;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: var(--text-primary) !important;
+    background: rgba(255, 255, 255, 0.05);
+    text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+}
+
+/* Threat Badge Statuses */
+.threat-badge {
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.threat-badge.safe {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--success);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+}
+
+.threat-badge.danger {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--danger);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+    animation: threat-pulse 2s infinite alternate;
+}
+
+@keyframes threat-pulse {
+    0% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.1); }
+    100% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.4); }
+}
+
+/* Custom Buttons */
+.btn-cyber {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: var(--text-primary);
+    border: none;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-cyber:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(139, 92, 246, 0.5), 0 0 10px rgba(59, 130, 246, 0.3);
+    color: #fff;
+}
+
+.btn-cyber-outline {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--primary);
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-cyber-outline:hover {
+    background: rgba(139, 92, 246, 0.1);
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+/* Form Styles */
+.cyber-input {
+    background: rgba(17, 24, 39, 0.8) !important;
+    border: 1px solid var(--border-glass) !important;
+    color: var(--text-primary) !important;
+    border-radius: 10px !important;
+    padding: 12px 16px !important;
+    transition: all 0.2s ease;
+}
+
+.cyber-input:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25) !important;
+}
+
+.form-label {
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+/* Tabs Styling */
+.cyber-tabs {
+    border-bottom: 1px solid var(--border-glass) !important;
+    gap: 10px;
+}
+
+.cyber-tabs .nav-link {
+    border: 1px solid transparent !important;
+    border-radius: 10px 10px 0 0 !important;
+    color: var(--text-secondary) !important;
+    padding: 12px 24px !important;
+}
+
+.cyber-tabs .nav-link:hover {
+    background: rgba(255, 255, 255, 0.02) !important;
+    color: var(--text-primary) !important;
+}
+
+.cyber-tabs .nav-link.active {
+    background: var(--bg-card) !important;
+    border-color: var(--border-glass) var(--border-glass) transparent !important;
+    color: var(--primary) !important;
+    font-weight: 600;
+    border-bottom: 2px solid var(--primary) !important;
+}
+
+/* Table Design */
+.cyber-table {
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    background-color: transparent !important;
+}
+
+.cyber-table th {
+    background-color: #0b0f19 !important;
+    color: #a855f7 !important;
+    border: none !important;
+    border-bottom: 2px solid #374151 !important;
+    padding: 12px 16px !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    vertical-align: middle;
+}
+
+.cyber-table tbody tr {
+    background-color: #1f2937 !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+
+.cyber-table tbody tr:hover {
+    background-color: #374151 !important;
+    transform: scale(1.002);
+}
+
+.cyber-table td {
+    background-color: #1f2937 !important;
+    color: #f9fafb !important;
+    padding: 14px 16px !important;
+    border: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    vertical-align: middle;
+}
+
+.cyber-table td:first-child {
+    border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 8px 0 0 8px;
+}
+
+.cyber-table td:last-child {
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 0 8px 8px 0;
+}
+
+.cyber-table td.model-cell {
+    white-space: nowrap;
+    min-width: 250px;
+}
+
+/* Uploader Area */
+.cyber-upload-area {
+    border: 2px dashed rgba(139, 92, 246, 0.3);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    background: rgba(17, 24, 39, 0.4);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cyber-upload-area:hover {
+    border-color: var(--primary);
+    background: rgba(139, 92, 246, 0.05);
+    box-shadow: inset 0 0 15px rgba(139, 92, 246, 0.1);
+}
+
+/* Mitigations List */
+.mitigation-item {
+    background: rgba(17, 24, 39, 0.5);
+    border-left: 4px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    padding: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.mitigation-item.danger-border {
+    border-left-color: var(--danger);
+}
+
+/* Footer */
+footer {
+    background: var(--bg-dark);
+    border-top: 1px solid var(--border-glass);
+    padding: 25px 0;
+    margin-top: auto;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-darker);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #374151;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+}
+
+/* Speed Gauge / Circular Progress */
+.gauge-container {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.gauge-svg {
+    transform: rotate(-90deg);
+}
+
+.gauge-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.05);
+    stroke-width: 12;
+}
+
+.gauge-fill {
+    fill: none;
+    stroke: url(#gaugeGradient);
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s ease-out;
+}
+
+.gauge-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.gauge-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.gauge-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+/* Code Output Box */
+.terminal-box {
+    background: #090d16;
+    border: 1px solid var(--border-glass);
+    border-radius: 8px;
+    padding: 16px;
+    max-height: 250px;
+    overflow-y: auto;
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8);
+}
