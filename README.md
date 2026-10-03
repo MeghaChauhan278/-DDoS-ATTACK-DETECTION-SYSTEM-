@@ -1,6 +1,6 @@
 # DDoS Attack Detection using Machine Learning
 
-A professional, modular machine learning system built to detect and classify Distributed Denial of Service (DDoS) network flows using the benchmark **CICDDoS2019** dataset. Developed for B.Tech Computer Science (Cybersecurity) capstone project submission.
+A professional, modular machine learning system built to detect and classify Distributed Denial of Service (DDoS) network flows using the benchmark **CICDDoS2019** dataset.
 
 ---
 
